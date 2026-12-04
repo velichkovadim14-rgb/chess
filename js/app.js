@@ -959,11 +959,13 @@
    * =================================================================== */
 
   const Net = {
+    // static hosting (GitHub Pages, opened from disk) has no game server unless one is configured
+    staticMode: true, // online play has been removed from this version
     ws: null, connected: false, player: null, token: store.get('token', null), handlers: {}, queue: [], retry: 0,
     stats: null, timeControls: null,
     connect() {
-      if (location.protocol === 'file:') return;
-      const url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host;
+      if (this.staticMode) return;
+      const url = window.GAMBIT_SERVER || ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
       let ws;
       try { ws = new WebSocket(url); } catch (e) { return this._retry(); }
       this.ws = ws;
@@ -1346,7 +1348,24 @@
   let friendTc = '10+0', friendColor = 'random';
   let seekTimer = null;
 
+  function showOfflineNotice() {
+    resetGame('lobby');
+    G.players = { w: mePlayer(), b: { name: 'Opponent' } };
+    board.setOrientation('w');
+    render({ animate: false });
+    setPanel(
+      h('div', { class: 'panel-head' }, h('span', { class: 'ni ni-online' }), 'Play Online'),
+      h('div', { class: 'panel-body' }, h('div', { class: 'empty' },
+        h('div', { class: 'empty-ico' }, '🌐'),
+        h('h3', null, 'Online play isn\'t available on this copy of the site'),
+        h('p', null, 'This version is hosted on static pages, which can\'t run the live game server. Bots, Game Review, Analysis and Pass & Play all work here.'),
+        h('p', { class: 'small' }, 'To play online, run the server (npm start) or deploy it, then set its address in config.js.'),
+        h('a', { class: 'btn primary big wide', href: '#/bots' }, '🤖 Play Bots instead'))));
+    renderControls = () => {};
+  }
+
   function showLobby(tab) {
+    if (Net.staticMode) return showOfflineNotice();
     if (tab) lobbyTab = tab;
     if (G.mode !== 'lobby') {
       resetGame('lobby');
@@ -1717,6 +1736,7 @@
     const el = $('#lb-list');
     if (!el || (m && m.category !== lbCat)) return;
     el.innerHTML = '';
+    if (!m && Net.staticMode) { el.appendChild(h('div', { class: 'empty' }, h('div', { class: 'empty-ico' }, '🏆'), 'The leaderboard needs the online server, which isn\'t running on this copy of the site.')); return; }
     if (!m) { el.appendChild(h('div', { class: 'muted' }, Net.connected ? 'Loading…' : 'Connecting to server…')); return; }
     if (!m.players.length) { el.appendChild(h('div', { class: 'empty' }, h('div', { class: 'empty-ico' }, '🏆'), 'No rated games yet in this category. Be the first!')); return; }
     const table = h('div', { class: 'lb-table' });
@@ -1822,7 +1842,7 @@
     // leaving a spectated game
     if (G.mode === 'watch' && r !== 'watch') Net.send('unwatch', {});
 
-    if (r === 'home') { showView('home'); stopEngineWork(); return; }
+    if (r === 'home' || ['online', 'join', 'watch', 'leaderboard'].includes(r)) { setNav('home'); showView('home'); stopEngineWork(); return; }
     if (r === 'archive') { showView('archive'); renderArchive(); return; }
     if (r === 'leaderboard') { showView('leaderboard'); renderLeaderboard(null); Net.send('leaderboard', { category: lbCat }); return; }
 
@@ -1880,7 +1900,7 @@
   /* ================================================================ go */
 
   homeDemo();
-  Net.connect();
+
   route();
   window.__gambit = { G, Net, Online, board };
 })();
