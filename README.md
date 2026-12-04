@@ -1,17 +1,8 @@
-# ♞ Gambit: play chess online
+# ♞ Gambit: play chess
 
-A complete chess website: real-time online play with matchmaking and ratings, 10 bots from beginner to full-strength Stockfish, pass & play, an analysis board and engine-powered Game Review.
+A chess website you can play right in the browser: 10 bots from beginner to full-strength Stockfish, engine-powered Game Review, an analysis board and pass & play. It's all static files, so it runs on GitHub Pages with no server.
 
 ## Features
-
-**Play online**
-- Quick pairing at 9 time controls (bullet, blitz, rapid, classical), matched by rating
-- **Play a Friend**: create a private game and send the invite link
-- Server-checked moves and server-run clocks with increments; flagging, timeout vs. insufficient material
-- Elo ratings per category, a win/loss/draw record and a leaderboard
-- Draw offers, resign, abort, rematch (colours swap), in-game chat with quick replies
-- Reconnects you to your game automatically. A player who stays disconnected for 60 s loses by abandonment
-- Watch live games as a spectator
 
 **Play bots**: 10 bots with their own personalities and chat lines
 
@@ -30,41 +21,41 @@ A complete chess website: real-time online play with matchmaking and ratings, 10
 
 - Friendly mode (hints, takebacks, eval bar) or Challenge mode (no help)
 - Optional clock, and you can play as either colour
-- An unfinished bot game is saved and resumes when you come back
+- An unfinished game is saved and resumes when you come back
 
 **Game Review & analysis**
 - Every move is classified (Brilliant, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss, Blunder), with an accuracy score for each player, an eval graph and best-move arrows
 - Analysis board with an eval bar and the top 3 Stockfish lines; import or export PGN and FEN
-- Every finished game is saved under **My Games**, ready to review
+- Every finished game is saved under **My Games** (in your browser), ready to review
+
+**Pass & play**: two players on one device, with an optional clock and board flipping
 
 **Board**
 - Drag & drop or click to move, legal-move dots, premoves, animations and sounds
 - Right-click to draw arrows and highlight squares (Shift, Alt or Ctrl changes the colour)
 - 7 board themes; settings for coordinates, auto-queen, animation speed and more
 - Keyboard: ← → ↑ ↓ step through the moves, F flips the board
-- Works on phones (touch drag, bottom navigation)
+- Works on phones
 
 ## Run it locally
 
-You need Node.js 18 or newer.
+You need Node.js 18 or newer. There are no dependencies to install.
 
 ```bash
-npm install
 npm start
 ```
 
-Open http://localhost:3000. To test online play on your own, open the site in two browser windows (or one normal window and one private window) and click the same time control in both.
+Then open http://localhost:3000. Any static file server pointed at `public/` works too.
 
-To play with friends on your Wi-Fi, have them open `http://<your-computer's-IP>:3000`.
+## GitHub Pages
 
-## Put it on the internet
+The `gh-pages` branch holds a copy of the `public/` folder and is published by GitHub Pages. To update the live site after changing the code:
 
-Online play needs the Node server running, because it uses WebSockets. A static host (GitHub Pages, Netlify) is not enough. Options:
-
-- **Render**: push this repo to GitHub, then in Render choose New → Blueprint and pick the repo. `render.yaml` sets everything up.
-- **Railway / Fly.io / any VPS**: run `npm start`, or use the included `Dockerfile`. The server reads `PORT` from the environment.
-
-Player ratings are stored in `data/players.json` (change the folder with `DATA_DIR`). On hosts with a temporary disk, such as Render's free plan, mount a persistent disk at that folder or ratings reset on each redeploy.
+```bash
+git subtree split --prefix public -b gh-pages-new
+git push -f origin gh-pages-new:gh-pages
+git branch -D gh-pages-new
+```
 
 ## Tests
 
@@ -72,20 +63,20 @@ Player ratings are stored in `data/players.json` (change the folder with `DATA_D
 npm test
 ```
 
-This runs move-generation (perft) tests on the rules engine and an end-to-end test of the online server.
+This runs move-generation (perft) and rules tests on the chess engine.
 
 ## Project layout
 
 ```
-server.js              HTTP + WebSocket game server (matchmaking, clocks, ratings)
-public/index.html      the app
-public/js/chess.js     chess rules engine (shared by browser and server)
-public/js/board.js     interactive board component
-public/js/app.js       app logic: modes, online client, analysis, game review
-public/js/engine.js    Stockfish wrapper + bot definitions
+public/index.html       the app
+public/js/chess.js      chess rules engine
+public/js/board.js      interactive board component
+public/js/app.js        app logic: game modes, analysis, game review
+public/js/engine.js     Stockfish wrapper + bot definitions
 public/js/bot-worker.js built-in alpha-beta engine for the beginner bots
-public/engine/         Stockfish 19 (lite, WebAssembly)
-public/pieces/         piece images
+public/engine/          Stockfish 19 (lite, WebAssembly)
+public/pieces/          piece images
+server.js               tiny local file server for `npm start`
 ```
 
 ## Credits & licence
