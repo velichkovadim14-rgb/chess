@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#262421">
+  <title>Gambit — Play Chess Online</title>
+  <meta name="description" content="Play chess online against friends, strangers or 10 bots from beginner to grandmaster. Free, fast, no sign-up.">
+  <link rel="icon" href="pieces/wN.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- ================================================================ nav -->
+    <nav class="sidebar">
+      <a class="logo" href="#/" aria-label="Gambit home"><span class="logo-mark"></span><span class="logo-text">Gambit</span></a>
+      <a class="nav-link" data-route="home" href="#/"><span class="ni ni-home"></span><span>Home</span></a>
+      <a class="nav-link" data-route="online" href="#/online"><span class="ni ni-online"></span><span>Play Online</span></a>
+      <a class="nav-link" data-route="bots" href="#/bots"><span class="ni ni-bot"></span><span>Play Bots</span></a>
+      <a class="nav-link" data-route="local" href="#/local"><span class="ni ni-local"></span><span>Pass &amp; Play</span></a>
+      <a class="nav-link" data-route="analysis" href="#/analysis"><span class="ni ni-analysis"></span><span>Analysis</span></a>
+      <a class="nav-link" data-route="archive" href="#/archive"><span class="ni ni-archive"></span><span>My Games</span></a>
+      <a class="nav-link" data-route="leaderboard" href="#/leaderboard"><span class="ni ni-trophy"></span><span>Leaderboard</span></a>
+      <div class="nav-spacer"></div>
+      <button class="nav-link" id="btn-settings"><span class="ni ni-settings"></span><span>Settings</span></button>
+      <div class="nav-online" id="nav-online" title="Players online"><span class="dot"></span><span id="online-count">—</span> online</div>
+    </nav>
+
+    <main>
+      <!-- ============================================================= home -->
+      <section class="view" id="view-home">
+        <div class="home">
+          <div class="home-hero">
+            <div class="home-board" id="home-board"></div>
+            <div class="home-cta">
+              <h1>Play chess.<br><span>Anywhere. Anyone.</span></h1>
+              <p class="home-sub"><b id="home-online">0</b> players online · <b id="home-games">0</b> games in progress</p>
+              <a class="big-btn primary" href="#/online"><span class="ni ni-online"></span><span><b>Play Online</b><small>Rated games vs. real people</small></span></a>
+              <a class="big-btn" href="#/bots"><span class="ni ni-bot"></span><span><b>Play Bots</b><small>10 bots from 250 to 3200</small></span></a>
+              <a class="big-btn" href="#/online?friend=1"><span class="ni ni-friend"></span><span><b>Play a Friend</b><small>Send an invite link</small></span></a>
+              <a class="big-btn" href="#/local"><span class="ni ni-local"></span><span><b>Pass &amp; Play</b><small>Two players, one device</small></span></a>
+            </div>
+          </div>
+          <div class="home-features">
+            <div><b>Live online play</b><span>Instant matchmaking, real clocks, Elo ratings, rematches and chat.</span></div>
+            <div><b>Bots with personality</b><span>From Pip the hatchling to full-strength Stockfish.</span></div>
+            <div><b>Game Review</b><span>See your best moves, mistakes and blunders with engine analysis.</span></div>
+            <div><b>Analysis board</b><span>Explore any position, import PGN/FEN, see the top engine lines.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================= play -->
+      <section class="view" id="view-play">
+        <div class="play-layout">
+          <div class="board-col">
+            <div class="eval-bar hidden" id="eval-bar"><div class="eval-fill" id="eval-fill"></div><span class="eval-text" id="eval-text">0.0</span></div>
+            <div class="board-stack">
+              <div class="player-bar" id="bar-top"></div>
+              <div class="board-wrap"><div id="board"></div><div class="board-overlay hidden" id="board-overlay"></div></div>
+              <div class="player-bar" id="bar-bottom"></div>
+            </div>
+          </div>
+          <aside class="panel" id="panel"></aside>
+        </div>
+      </section>
+
+      <!-- ========================================================== archive -->
+      <section class="view" id="view-archive">
+        <div class="page">
+          <h2>My Games</h2>
+          <p class="muted">Every finished game is saved on this device. Review them with the engine any time.</p>
+          <div id="archive-list"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================== leaderboard -->
+      <section class="view" id="view-leaderboard">
+        <div class="page">
+          <h2>Leaderboard</h2>
+          <div class="tabs" id="lb-tabs">
+            <button data-cat="bullet">Bullet</button><button data-cat="blitz" class="active">Blitz</button><button data-cat="rapid">Rapid</button><button data-cat="classical">Classical</button>
+          </div>
+          <div id="lb-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/chess.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
