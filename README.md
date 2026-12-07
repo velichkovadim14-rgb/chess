@@ -37,6 +37,14 @@ A chess website you can play right in the browser: 10 bots from beginner to full
 - Keyboard: ← → ↑ ↓ step through the moves, F flips the board
 - Works on phones
 
+## Single-file version
+
+`gambit.html` is the whole game in **one file**: code, styles, pieces and the Stockfish engine are all embedded. Download it and double-click it to play in your browser, with no server and no internet needed. To rebuild it after changing the code:
+
+```bash
+node tools/build-single-file.js
+```
+
 ## Run it locally
 
 You need Node.js 18 or newer. There are no dependencies to install.
