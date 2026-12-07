@@ -22,7 +22,7 @@
       return new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error('Stockfish load timeout')), 30000);
         try {
-          this.worker = new Worker('engine/stockfish-19-lite-single.js');
+          this.worker = new Worker((window.GAMBIT_WORKERS && window.GAMBIT_WORKERS.stockfish()) || 'engine/stockfish-19-lite-single.js');
         } catch (e) { clearTimeout(timer); return reject(e); }
         this.worker.onmessage = (e) => {
           const line = typeof e.data === 'string' ? e.data : (e.data && e.data.data) || '';
@@ -125,7 +125,7 @@
 
   class BuiltinAI {
     constructor() {
-      this.worker = new Worker('js/bot-worker.js');
+      this.worker = new Worker((window.GAMBIT_WORKERS && window.GAMBIT_WORKERS.bot()) || 'js/bot-worker.js');
       this.pending = new Map();
       this.seq = 0;
       this.worker.onmessage = (e) => {
