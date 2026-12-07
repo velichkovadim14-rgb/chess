@@ -959,38 +959,29 @@
    * =================================================================== */
 
   const Net = {
-    // static hosting (GitHub Pages, opened from disk) has no game server unless one is configured
-    staticMode: true, // online play has been removed from this version
-    ws: null, connected: false, player: null, token: store.get('token', null), handlers: {}, queue: [], retry: 0,
+    // online play runs over Firebase; without a configured project the online screens explain how to set it up
+    staticMode: !window.GAMBIT_FIREBASE || !window.GambitFirebase,
+    backend: null, connected: false, player: null, token: null, handlers: {},
     stats: null, timeControls: null,
     connect() {
-      if (this.staticMode) return;
-      const url = window.GAMBIT_SERVER || ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
-      let ws;
-      try { ws = new WebSocket(url); } catch (e) { return this._retry(); }
-      this.ws = ws;
-      ws.onopen = () => {
-        this.connected = true; this.retry = 0;
-        ws.send(JSON.stringify({ type: 'hello', token: this.token, name: store.get('name', null) }));
-        for (const m of this.queue.splice(0)) ws.send(m);
-        updateConnState();
-      };
-      ws.onmessage = (e) => {
-        let msg; try { msg = JSON.parse(e.data); } catch { return; }
-        const fn = this.handlers[msg.type];
-        if (fn) fn(msg);
-      };
-      ws.onclose = () => { this.connected = false; updateConnState(); this._retry(); };
-      ws.onerror = () => { /* onclose follows */ };
-    },
-    _retry() {
-      const d = Math.min(10000, 500 * Math.pow(2, this.retry++));
-      setTimeout(() => this.connect(), d);
+      if (this.staticMode || this.backend) return;
+      try {
+        this.backend = window.GambitFirebase(window.GAMBIT_FIREBASE, (msg) => {
+          if (msg.type === 'welcome') { this.connected = true; updateConnState(); }
+          const fn = this.handlers[msg.type];
+          if (fn) { try { fn(msg); } catch (e) { console.error('handler', msg.type, e); } }
+        });
+      } catch (e) {
+        console.error(e);
+        toast('Could not start online play: ' + e.message, 'error');
+        this.staticMode = true;
+        return;
+      }
+      this.backend.send('hello', { name: store.get('name', null) });
     },
     send(type, data) {
-      const m = JSON.stringify(Object.assign({ type }, data || {}));
-      if (this.connected && this.ws.readyState === 1) this.ws.send(m);
-      else this.queue.push(m);
+      if (!this.backend) return;
+      this.backend.send(type, data);
     },
     on(type, fn) { this.handlers[type] = fn; }
   };
@@ -1357,9 +1348,8 @@
       h('div', { class: 'panel-head' }, h('span', { class: 'ni ni-online' }), 'Play Online'),
       h('div', { class: 'panel-body' }, h('div', { class: 'empty' },
         h('div', { class: 'empty-ico' }, '🌐'),
-        h('h3', null, 'Online play isn\'t available on this copy of the site'),
-        h('p', null, 'This version is hosted on static pages, which can\'t run the live game server. Bots, Game Review, Analysis and Pass & Play all work here.'),
-        h('p', { class: 'small' }, 'To play online, run the server (npm start) or deploy it, then set its address in config.js.'),
+        h('h3', null, 'Online play isn\'t switched on yet'),
+        h('p', null, 'The site owner needs to connect a free Firebase project (see SETUP-ONLINE.md). Until then, Bots, Game Review, Analysis and Pass & Play all work.'),
         h('a', { class: 'btn primary big wide', href: '#/bots' }, '🤖 Play Bots instead'))));
     renderControls = () => {};
   }
@@ -1842,7 +1832,7 @@
     // leaving a spectated game
     if (G.mode === 'watch' && r !== 'watch') Net.send('unwatch', {});
 
-    if (r === 'home' || ['online', 'join', 'watch', 'leaderboard'].includes(r)) { setNav('home'); showView('home'); stopEngineWork(); return; }
+    if (r === 'home') { showView('home'); stopEngineWork(); return; }
     if (r === 'archive') { showView('archive'); renderArchive(); return; }
     if (r === 'leaderboard') { showView('leaderboard'); renderLeaderboard(null); Net.send('leaderboard', { category: lbCat }); return; }
 
@@ -1900,6 +1890,11 @@
   /* ================================================================ go */
 
   homeDemo();
+  if (Net.staticMode) {
+    $('#nav-online').classList.add('hidden');
+    const sub = $('.home-sub'); if (sub) sub.textContent = 'Play bots, review your games, or pass & play with a friend.';
+  }
+  Net.connect();
 
   route();
   window.__gambit = { G, Net, Online, board };

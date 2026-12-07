@@ -58,22 +58,21 @@ let html = read('index.html');
 html = html.replace('<link rel="icon" href="pieces/wN.svg" type="image/svg+xml">', `<link rel="icon" href="${svgUri('wN')}" type="image/svg+xml">`);
 html = html.replace('<link rel="stylesheet" href="css/style.css">', () => `<style>\n${css}\n</style>`);
 
-const appScripts = ['js/chess.js', 'js/ui.js', 'js/sound.js', 'js/board.js', 'js/engine.js', 'js/app.js'];
-const inlineScripts =
+const workerScripts =
   `<script type="text/plain" id="src-bot">${noCloseTag(botWorker, 'bot worker')}</script>\n` +
   `<script type="text/plain" id="src-shim">${wasmShim}</script>\n` +
   `<script type="text/plain" id="src-sf">${noCloseTag(stockfish, 'stockfish')}</script>\n` +
   `<script type="text/plain" id="src-wasm">${wasm}</script>\n` +
-  `<script>${loader}</script>\n` +
-  appScripts.map(s => `<script>\n${noCloseTag(read(s), s)}\n</script>`).join('\n');
+  `<script>${loader}</script>\n`;
 
-const firstTag = '  <script src="js/chess.js"></script>';
-const start = html.indexOf(firstTag);
-const endTag = '<script src="js/app.js"></script>';
-const end = html.indexOf(endTag) + endTag.length;
-if (start < 0 || end < endTag.length) throw new Error('could not find script tags in index.html');
-html = html.slice(0, start) + inlineScripts + html.slice(end);
-if (/src="js\/|href="css\/|pieces\/\w+\.svg/.test(html)) throw new Error('a local file reference was left in the output');
+// inline every <script src="..."> from index.html, in order
+let first = true;
+html = html.replace(/[ \t]*<script src="([^"]+)"><\/script>/g, (_, src) => {
+  const code = `<script>\n${noCloseTag(read(src), src)}\n</script>`;
+  if (first) { first = false; return workerScripts + code; }
+  return code;
+});
+if (/<script src=|href="css\/|pieces\/\w+\.svg/.test(html)) throw new Error('a local file reference was left in the output');
 
 fs.writeFileSync(OUT, html);
 console.log(`Wrote ${OUT} (${(fs.statSync(OUT).size / 1048576).toFixed(1)} MB)`);

@@ -1,0 +1,51 @@
+{
+  "rules": {
+    "players": {
+      ".read": "auth != null",
+      ".indexOn": ["ratings/bullet", "ratings/blitz", "ratings/rapid", "ratings/classical"],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        "name": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 20" }
+      }
+    },
+    "presence": {
+      ".read": "auth != null",
+      "$uid": { ".write": "auth != null && auth.uid === $uid" }
+    },
+    "seeks": {
+      ".read": "auth != null",
+      "$tc": {
+        "$uid": {
+          ".write": "auth != null && (auth.uid === $uid || (data.exists() && newData.exists() && newData.child('uid').val() === data.child('uid').val()))"
+        }
+      }
+    },
+    "challenges": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid || (newData.exists() && newData.child('uid').val() === data.child('uid').val()))"
+      }
+    },
+    "games": {
+      "$gid": {
+        ".read": "auth != null",
+        "meta": {
+          ".write": "auth != null && !data.exists() && (newData.child('white/uid').val() === auth.uid || newData.child('black/uid').val() === auth.uid)"
+        },
+        "state": {
+          ".write": "auth != null && (!data.exists() || root.child('games/' + $gid + '/meta/white/uid').val() === auth.uid || root.child('games/' + $gid + '/meta/black/uid').val() === auth.uid)"
+        },
+        "chat": {
+          "$msg": {
+            ".write": "auth != null && !data.exists() && (root.child('games/' + $gid + '/meta/white/uid').val() === auth.uid || root.child('games/' + $gid + '/meta/black/uid').val() === auth.uid)",
+            ".validate": "newData.child('text').isString() && newData.child('text').val().length <= 200"
+          }
+        }
+      }
+    },
+    "live": {
+      ".read": "auth != null",
+      "$gid": { ".write": "auth != null" }
+    }
+  }
+}

@@ -1,8 +1,14 @@
 # ♞ Gambit: play chess
 
-A chess website you can play right in the browser: 10 bots from beginner to full-strength Stockfish, engine-powered Game Review, an analysis board and pass & play. It's all static files, so it runs on GitHub Pages with no server.
+A chess website you can play right in the browser: online play (quick match, invite links, ratings, leaderboard), 10 bots from beginner to full-strength Stockfish, engine-powered Game Review, an analysis board and pass & play. It's all static files, so it runs on GitHub Pages; online play goes through a free Firebase project (see **[SETUP-ONLINE.md](SETUP-ONLINE.md)**).
 
 ## Features
+
+**Play online** (once Firebase is set up)
+- Quick pairing at 9 time controls, matched by rating; **Play a Friend** with an invite link
+- Live clocks with increments, flagging, draw offers, resign, abort, rematch, chat
+- Elo ratings per category, a win/loss/draw record, a leaderboard, and watching live games
+- A player who stays disconnected for 60 s loses by abandonment
 
 **Play bots**: 10 bots with their own personalities and chat lines
 
@@ -80,6 +86,10 @@ public/index.html       the app
 public/js/chess.js      chess rules engine
 public/js/board.js      interactive board component
 public/js/app.js        app logic: game modes, analysis, game review
+public/js/online-firebase.js  online play over Firebase Realtime Database
+public/firebase-config.js     your Firebase project settings (online play)
+public/vendor/          Firebase SDK
+database.rules.json     security rules to paste into Firebase
 public/js/engine.js     Stockfish wrapper + bot definitions
 public/js/bot-worker.js built-in alpha-beta engine for the beginner bots
 public/engine/          Stockfish 19 (lite, WebAssembly)
@@ -90,5 +100,6 @@ server.js               tiny local file server for `npm start`
 ## Credits & licence
 
 - Chess engine: [Stockfish](https://stockfishchess.org/) via [stockfish.js](https://github.com/nmrugg/stockfish.js), GPL-3.0
+- Online backend: [Firebase](https://firebase.google.com/) JS SDK, Apache-2.0
 - Piece set: "cburnett" by Colin M.L. Burnett, GPL-2.0+/BSD/GFDL
 - Everything else in this repo is released under GPL-3.0-or-later, because it ships Stockfish.
